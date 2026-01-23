@@ -1,4 +1,3 @@
-// Hamburger menu
 const hamburger = document.querySelector(".hamburger");
 const navMenu = document.querySelector(".navbar");
 const closeBtn = document.querySelector(".close-menu");
@@ -40,4 +39,60 @@ downloadButtons.forEach(function (button) {
     link.click();
     document.body.removeChild(link);
   });
+});
+
+const videoModal = document.getElementById("videoModal");
+const videoClose = document.getElementById("videoClose");
+const videoFrame = document.getElementById("videoFrame");
+const videoCards = document.querySelectorAll(".video-card");
+
+function getYouTubeId(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes("youtu.be")) return u.pathname.replace("/", "");
+    if (u.searchParams.get("v")) return u.searchParams.get("v");
+    const parts = u.pathname.split("/");
+    const embedIndex = parts.indexOf("embed");
+    if (embedIndex !== -1 && parts[embedIndex + 1])
+      return parts[embedIndex + 1];
+    return "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function openVideoModal(videoUrl) {
+  const id = getYouTubeId(videoUrl);
+  if (!id) return;
+  videoFrame.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&rel=0`;
+  videoModal.classList.add("active");
+  videoModal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeVideoModal() {
+  videoModal.classList.remove("active");
+  videoModal.setAttribute("aria-hidden", "true");
+  videoFrame.src = "";
+  document.body.style.overflow = "";
+}
+
+videoCards.forEach((card) => {
+  card.addEventListener("click", (e) => {
+    e.preventDefault();
+    const url = card.getAttribute("data-video");
+    openVideoModal(url);
+  });
+});
+
+videoClose.addEventListener("click", closeVideoModal);
+
+videoModal.addEventListener("click", (e) => {
+  if (e.target === videoModal) closeVideoModal();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && videoModal.classList.contains("active")) {
+    closeVideoModal();
+  }
 });
